@@ -1,4 +1,5 @@
 require('dotenv').config();
+const pool = require('./config/db');
 
 const express = require('express');
 const cors = require('cors');
@@ -44,7 +45,36 @@ cron.schedule('0 0 * * *', () => {
   runFetchJob().catch(err => console.error('Cron job error:', err));
 });
 
+// Startup stats sync check
+async function startupStatsSync() {
+  try {
+    const result = await pool.query('SELECT last_updated FROM stats ORDER BY last_updated DESC LIMIT 1');
+    const lastUpdated = result.rows[0]?.last_updated;
+    const now = new Date();
+    if (!lastUpdated) {
+      console.log('No stats timestamp found, running initial sync...');
+      const runFetchJob = require('./jobs/fetchStats');
+      runFetchJob().catch(err => console.error('Startup stats sync error:', err));
+    } else {
+      const diffHours = (now - new Date(lastUpdated)) / (1000 * 60 * 60);
+      if (diffHours > 20) {
+        console.log(`Stats outdated (${diffHours.toFixed(2)}h ago), running sync...`);
+        const runFetchJob = require('./jobs/fetchStats');
+        runFetchJob().catch(err => console.error('Startup stats sync error:', err));
+      } else {
+        console.log(`Stats recent (${diffHours.toFixed(2)}h ago), skipping startup sync.`);
+      }
+    }
+  } catch (err) {
+    console.error('Error checking stats during startup:', err);
+    const runFetchJob = require('./jobs/fetchStats');
+    runFetchJob().catch(e => console.error('Startup stats sync after error failed:', e));
+  }
+}
+
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
   console.log(`Server listening on port ${PORT}`);
+  // Trigger async startup stats sync (non-blocking)
+  startupStatsSync();
 });
