@@ -6,15 +6,29 @@ export default function ContactCoinSlot() {
   const [coinVisible, setCoinVisible] = useState(true);
   const [showFinish, setShowFinish] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const formData = new FormData(e.target);
-    const values = {
-      name: formData.get('name'),
-      email: formData.get('email'),
-      message: formData.get('message'),
-    };
-    console.log('Contact form submitted:', values);
+    const form = e.target;
+    const formData = new FormData(form);
+    // Append Web3Forms access key
+    formData.append('access_key', '34212211-9ce0-4b1a-89cc-4e3d198be8f7');
+
+    try {
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        body: formData,
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) {
+        console.error('Web3Forms submission failed:', data);
+      } else {
+        console.log('Web3Forms submission succeeded:', data);
+        // Reset form fields
+        form.reset();
+      }
+    } catch (err) {
+      console.error('Error submitting to Web3Forms:', err);
+    }
   };
 
   const triggerInsert = () => {
