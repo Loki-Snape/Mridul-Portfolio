@@ -6,7 +6,7 @@ export default function AboutSection() {
       <h2 className="font-pixel text-sega-gold text-2xl mb-4">About</h2>
       <p className="font-hud text-gray-300 max-w-2xl mx-auto mb-3">
         I am a Computer Science undergraduate at VIT Bhopal University
-        (8.96 CGPA) specializing in full-stack web applications,
+        (8.99 CGPA) specializing in full-stack web applications,
         real-time backend architecture, and strategy game systems.
       </p>
       <p className="font-hud text-gray-300 max-w-2xl mx-auto mb-3">

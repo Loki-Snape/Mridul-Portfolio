@@ -29,7 +29,7 @@ const EDUCATION = [
     school: "VIT Bhopal University",
     course: "B.Tech in Computer Science and Engineering",
     years: "2023 - 2027",
-    score: "GPA 8.96",
+    score: "GPA 8.99",
     beastImg: "/assets/images/games/beast-lion.png",
   },
 ];
